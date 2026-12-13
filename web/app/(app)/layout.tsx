@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getToken } from "@/lib/session";
 import LogoutButton from "./LogoutButton";
+import Link from "next/link";
 
 export default async function AppLayout({
   children,
@@ -12,7 +13,15 @@ export default async function AppLayout({
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="flex items-center justify-between border-b bg-white px-6 py-3">
-        <span className="font-semibold">Project Tracker</span>
+        <nav className="flex items-center gap-6 text-sm">
+          <span className="font-semibold">Project Tracker</span>
+          <Link href="/dashboard" className="text-gray-600 hover:text-black">
+            Tableau de bord
+          </Link>
+          <Link href="/projects" className="text-gray-600 hover:text-black">
+            Projets
+          </Link>
+        </nav>
         <LogoutButton />
       </header>
       <main className="mx-auto max-w-4xl p-6">{children}</main>
