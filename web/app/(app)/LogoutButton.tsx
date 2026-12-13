@@ -12,7 +12,10 @@ export default function LogoutButton() {
   }
 
   return (
-    <button onClick={logout} className="text-sm text-gray-600 hover:text-black">
+    <button
+      onClick={logout}
+      className="rounded-[4px] px-2 py-1.5 text-sm text-muted transition-colors hover:text-ink"
+    >
       Se déconnecter
     </button>
   );

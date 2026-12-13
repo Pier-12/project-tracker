@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
+import NavLink from "@/components/NavLink";
 import { getToken } from "@/lib/session";
 import LogoutButton from "./LogoutButton";
-import Link from "next/link";
 
 export default async function AppLayout({
   children,
@@ -11,20 +11,18 @@ export default async function AppLayout({
   if (!(await getToken())) redirect("/login");
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="flex items-center justify-between border-b bg-white px-6 py-3">
-        <nav className="flex items-center gap-6 text-sm">
-          <span className="font-semibold">Project Tracker</span>
-          <Link href="/dashboard" className="text-gray-600 hover:text-black">
-            Tableau de bord
-          </Link>
-          <Link href="/projects" className="text-gray-600 hover:text-black">
-            Projets
-          </Link>
+    <div className="min-h-screen md:grid md:grid-cols-[220px_1fr]">
+      <aside className="flex items-center justify-between gap-4 border-b border-line bg-paper px-4 py-3 md:flex-col md:items-stretch md:justify-start md:border-r md:border-b-0 md:py-6">
+        <p className="text-sm font-semibold md:mb-6 md:px-2">Project Tracker</p>
+        <nav className="flex gap-1 md:flex-col">
+          <NavLink href="/dashboard">Tableau de bord</NavLink>
+          <NavLink href="/projects">Projets</NavLink>
         </nav>
-        <LogoutButton />
-      </header>
-      <main className="mx-auto max-w-4xl p-6">{children}</main>
+        <div className="md:mt-auto">
+          <LogoutButton />
+        </div>
+      </aside>
+      <main className="mx-auto w-full max-w-5xl p-6 md:p-10">{children}</main>
     </div>
   );
 }
