@@ -1,5 +1,6 @@
 import { apiFetch, type Collection } from "@/lib/api";
 import { createProject } from "./actions";
+import Link from "next/link";
 
 type Project = {
   id: number;
@@ -50,7 +51,12 @@ export default async function ProjectsPage() {
           {projects.map((p) => (
             <li key={p.id} className="rounded-lg bg-white p-4 shadow-sm">
               <div className="flex items-center justify-between">
-                <h2 className="font-medium">{p.name}</h2>
+                <Link
+                  href={`/projects/${p.id}`}
+                  className="font-medium hover:underline"
+                >
+                  {p.name}
+                </Link>
                 <span className="rounded bg-gray-100 px-2 py-0.5 text-xs">
                   {p.status}
                 </span>
