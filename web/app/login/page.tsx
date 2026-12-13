@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Button, fieldClass } from "@/components/ui";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -26,51 +27,60 @@ export default function LoginPage() {
     setLoading(false);
     if (!res.ok) {
       const data = await res.json().catch(() => null);
-      setError(data?.error ?? "Connexion impossible.");
+      setError(
+        data?.error ?? "Connexion impossible. Réessaie dans un instant.",
+      );
       return;
     }
 
-    router.push("/projects");
+    router.push("/dashboard");
     router.refresh();
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
+    <main className="flex min-h-screen items-center justify-center p-4">
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-sm space-y-4 rounded-lg bg-white p-6 shadow"
+        className="w-full max-w-sm rounded-[6px] border border-line bg-paper p-8"
       >
         <h1 className="text-xl font-semibold">Connexion</h1>
+        <p className="mt-1 text-sm text-muted">
+          Retrouve tes projets et tes tâches.
+        </p>
 
-        <label className="block text-sm">
-          Email
-          <input
-            name="email"
-            type="email"
-            required
-            className="mt-1 w-full rounded border border-gray-300 px-3 py-2"
-          />
-        </label>
+        <div className="mt-6 space-y-4">
+          <label className="block text-sm font-medium">
+            Email
+            <input
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              className={`${fieldClass} mt-1.5 font-normal`}
+            />
+          </label>
 
-        <label className="block text-sm">
-          Mot de passe
-          <input
-            name="password"
-            type="password"
-            required
-            className="mt-1 w-full rounded border border-gray-300 px-3 py-2"
-          />
-        </label>
+          <label className="block text-sm font-medium">
+            Mot de passe
+            <input
+              name="password"
+              type="password"
+              required
+              autoComplete="current-password"
+              className={`${fieldClass} mt-1.5 font-normal`}
+            />
+          </label>
+        </div>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && (
+          <p role="alert" className="mt-4 text-sm text-late">
+            {error}
+          </p>
+        )}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded bg-black px-3 py-2 text-white disabled:opacity-50"
-        >
-          {loading ? "Connexion…" : "Se connecter"}
-        </button>
+        <Button type="submit" disabled={loading} className="mt-6 w-full">
+          {loading ? "Connexion en cours…" : "Se connecter"}
+        </Button>
       </form>
     </main>
   );

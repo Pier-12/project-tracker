@@ -1,6 +1,6 @@
-import { apiFetch, type Collection } from "@/lib/api";
-import { createProject } from "./actions";
 import Link from "next/link";
+import { apiFetch, type Collection } from "@/lib/api";
+import NewProjectForm from "./NewProjectForm";
 
 type Project = {
   id: number;
@@ -10,62 +10,64 @@ type Project = {
   createdAt: string;
 };
 
+const STATUS: Record<string, { label: string; dot: string }> = {
+  active: { label: "Actif", dot: "bg-done" },
+  archived: { label: "Archivé", dot: "bg-todo" },
+};
+
 export default async function ProjectsPage() {
   const data = await apiFetch<Collection<Project>>("/api/projects");
   const projects = data.member ?? [];
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-semibold">Mes projets</h1>
+      <h1 className="text-2xl font-semibold">Projets</h1>
+      <p className="mt-1 text-sm text-muted">
+        {data.totalItems === 0
+          ? "Aucun projet pour le moment."
+          : `${data.totalItems} projet${data.totalItems > 1 ? "s" : ""}`}
+      </p>
 
-      <form
-        action={createProject}
-        className="mb-6 space-y-3 rounded-lg bg-white p-4 shadow-sm"
-      >
-        <h2 className="font-medium">Nouveau projet</h2>
-        <input
-          name="name"
-          required
-          maxLength={150}
-          placeholder="Nom du projet"
-          className="w-full rounded border border-gray-300 px-3 py-2"
-        />
-        <textarea
-          name="description"
-          rows={2}
-          placeholder="Description (optionnelle)"
-          className="w-full rounded border border-gray-300 px-3 py-2"
-        />
-        <button
-          type="submit"
-          className="rounded bg-black px-4 py-2 text-sm text-white"
-        >
-          Créer le projet
-        </button>
-      </form>
+      <NewProjectForm />
 
       {projects.length === 0 ? (
-        <p className="text-gray-500">Aucun projet pour le moment.</p>
+        <p className="mt-10 text-sm text-muted">
+          Crée ton premier projet avec le formulaire ci-dessus.
+        </p>
       ) : (
-        <ul className="space-y-3">
-          {projects.map((p) => (
-            <li key={p.id} className="rounded-lg bg-white p-4 shadow-sm">
-              <div className="flex items-center justify-between">
+        <ul className="mt-8 divide-y divide-line rounded-[6px] border border-line bg-paper">
+          {projects.map((p) => {
+            const status = STATUS[p.status] ?? { label: p.status, dot: "bg-todo" };
+            return (
+              <li key={p.id}>
                 <Link
                   href={`/projects/${p.id}`}
-                  className="font-medium hover:underline"
+                  className="flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-canvas"
                 >
-                  {p.name}
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{p.name}</p>
+                    {p.description && (
+                      <p className="mt-0.5 truncate text-sm text-muted">
+                        {p.description}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-5 text-sm text-muted">
+                    <span className="flex items-center gap-2">
+                      <span
+                        className={`size-2 rounded-full ${status.dot}`}
+                        aria-hidden="true"
+                      />
+                      {status.label}
+                    </span>
+                    <span className="hidden tabular-nums sm:inline">
+                      {new Date(p.createdAt).toLocaleDateString("fr-FR")}
+                    </span>
+                  </div>
                 </Link>
-                <span className="rounded bg-gray-100 px-2 py-0.5 text-xs">
-                  {p.status}
-                </span>
-              </div>
-              {p.description && (
-                <p className="mt-1 text-sm text-gray-600">{p.description}</p>
-              )}
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>
