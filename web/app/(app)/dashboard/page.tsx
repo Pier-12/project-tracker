@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CountUp from "@/components/CountUp";
 import { apiFetch } from "@/lib/api";
 import { ProjectsChart, StatusChart } from "./Charts";
 
@@ -21,73 +22,86 @@ type Stats = {
   }[];
 };
 
-function Kpi({
-  label,
-  value,
-  alert = false,
-}: {
-  label: string;
-  value: number;
-  alert?: boolean;
-}) {
-  return (
-    <div className="rounded-lg bg-white p-4 shadow-sm">
-      <p className="text-sm text-gray-600">{label}</p>
-      <p
-        className={`mt-1 text-3xl font-semibold ${
-          alert && value > 0 ? "text-red-600" : "text-gray-900"
-        }`}
-      >
-        {value}
-      </p>
-    </div>
-  );
-}
-
 export default async function DashboardPage() {
   const stats = await apiFetch<Stats>("/api/stats");
+  const { totals } = stats;
+
+  const kpis = [
+    { label: "Projets", value: totals.projects },
+    { label: "Tâches", value: totals.tasks },
+    {
+      label: "Terminées",
+      value: totals.done,
+      hint: totals.tasks > 0 ? `sur ${totals.tasks}` : undefined,
+    },
+    { label: "En retard", value: totals.overdue, alert: totals.overdue > 0 },
+  ];
 
   return (
-    <div className="space-y-6">
+    <div>
       <h1 className="text-2xl font-semibold">Tableau de bord</h1>
+      <p className="mt-1 text-sm text-muted">
+        L’état de tes projets et de tes tâches.
+      </p>
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <Kpi label="Projets" value={stats.totals.projects} />
-        <Kpi label="Tâches" value={stats.totals.tasks} />
-        <Kpi label="Terminées" value={stats.totals.done} />
-        <Kpi label="En retard" value={stats.totals.overdue} alert />
+      <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[6px] border border-line bg-line md:grid-cols-4">
+        {kpis.map((k) => (
+          <div key={k.label} className="bg-paper p-5">
+            <p className="text-sm text-muted">{k.label}</p>
+            <p
+              className={`mt-1 flex items-baseline gap-2 text-3xl font-semibold ${
+                k.alert ? "text-late" : ""
+              }`}
+            >
+              <CountUp value={k.value} />
+              {k.hint && (
+                <span className="text-sm font-normal text-muted">{k.hint}</span>
+              )}
+            </p>
+          </div>
+        ))}
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <section className="rounded-lg bg-white p-4 shadow-sm">
-          <h2 className="mb-2 font-medium">Tâches par statut</h2>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_3fr]">
+        <section className="rounded-[6px] border border-line bg-paper p-5">
+          <h2 className="mb-4 text-sm font-medium">Tâches par statut</h2>
           <StatusChart data={stats.byStatus} />
         </section>
-        <section className="rounded-lg bg-white p-4 shadow-sm">
-          <h2 className="mb-2 font-medium">Tâches par projet</h2>
+
+        <section className="rounded-[6px] border border-line bg-paper p-5">
+          <h2 className="mb-4 text-sm font-medium">Tâches par projet</h2>
           <ProjectsChart data={stats.byProject} />
         </section>
       </div>
 
-      <section className="rounded-lg bg-white p-4 shadow-sm">
-        <h2 className="mb-3 font-medium">Tâches en retard</h2>
+      <section className="mt-6 rounded-[6px] border border-line bg-paper">
+        <h2 className="border-b border-line px-5 py-3 text-sm font-medium">
+          Tâches en retard
+        </h2>
         {stats.overdueTasks.length === 0 ? (
-          <p className="text-sm text-gray-500">Aucune tâche en retard.</p>
+          <p className="px-5 py-4 text-sm text-muted">
+            Rien n’est en retard pour le moment.
+          </p>
         ) : (
-          <ul className="divide-y">
+          <ul className="divide-y divide-line">
             {stats.overdueTasks.map((t) => (
-              <li key={t.id} className="flex items-center justify-between py-2">
-                <div>
-                  <p className="font-medium">{t.title}</p>
+              <li
+                key={t.id}
+                className="flex items-center justify-between gap-4 px-5 py-3"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{t.title}</p>
                   <Link
                     href={`/projects/${t.projectId}`}
-                    className="text-sm text-gray-600 hover:underline"
+                    className="text-sm text-muted transition-colors hover:text-ink hover:underline"
                   >
                     {t.projectName}
                   </Link>
                 </div>
-                <span className="text-sm text-red-600">
-                  {new Date(t.dueDate).toLocaleDateString("fr-FR")}
+                <span className="shrink-0 text-sm font-medium tabular-nums text-late">
+                  {new Date(t.dueDate).toLocaleDateString("fr-FR", {
+                    timeZone: "UTC",
+                  })}
                 </span>
               </li>
             ))}
