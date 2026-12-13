@@ -1,4 +1,5 @@
 import { apiFetch, type Collection } from "@/lib/api";
+import { createProject } from "./actions";
 
 type Project = {
   id: number;
@@ -15,6 +16,32 @@ export default async function ProjectsPage() {
   return (
     <div>
       <h1 className="mb-4 text-2xl font-semibold">Mes projets</h1>
+
+      <form
+        action={createProject}
+        className="mb-6 space-y-3 rounded-lg bg-white p-4 shadow-sm"
+      >
+        <h2 className="font-medium">Nouveau projet</h2>
+        <input
+          name="name"
+          required
+          maxLength={150}
+          placeholder="Nom du projet"
+          className="w-full rounded border border-gray-300 px-3 py-2"
+        />
+        <textarea
+          name="description"
+          rows={2}
+          placeholder="Description (optionnelle)"
+          className="w-full rounded border border-gray-300 px-3 py-2"
+        />
+        <button
+          type="submit"
+          className="rounded bg-black px-4 py-2 text-sm text-white"
+        >
+          Créer le projet
+        </button>
+      </form>
 
       {projects.length === 0 ? (
         <p className="text-gray-500">Aucun projet pour le moment.</p>
