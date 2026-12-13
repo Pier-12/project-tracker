@@ -9,7 +9,7 @@ const plex = IBM_Plex_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Project Tracker",
+  title: { default: "Project Tracker", template: "%s · Project Tracker" },
   description: "Suivi de projets et de tâches",
 };
 

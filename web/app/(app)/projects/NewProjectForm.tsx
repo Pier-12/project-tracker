@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef } from "react";
-import { Button, fieldClass } from "@/components/ui";
+import { fieldClass } from "@/components/ui";
 import { createProject } from "./actions";
+import SubmitButton from "@/components/SubmitButton";
 
 export default function NewProjectForm() {
   const formRef = useRef<HTMLFormElement>(null);
@@ -32,7 +33,7 @@ export default function NewProjectForm() {
         placeholder="Description (facultative)"
         className={fieldClass}
       />
-      <Button type="submit">Créer le projet</Button>
+      <SubmitButton pendingLabel="Création…">Créer le projet</SubmitButton>
     </form>
   );
 }

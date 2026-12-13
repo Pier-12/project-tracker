@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Button } from "@/components/ui";
 import { apiFetch, type Collection } from "@/lib/api";
 import { deleteProject } from "./actions";
 import NewTaskForm from "./NewTaskForm";
 import TaskBoard, { type BoardTask, type TaskStatus } from "./TaskBoard";
+import SubmitButton from "@/components/SubmitButton";
+import { projectColor } from "@/lib/colors";
 
 type Project = {
   id: number;
@@ -60,16 +61,27 @@ export default async function ProjectPage({
       </Link>
 
       <div className="mt-4 flex items-start justify-between gap-6">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold">{project.name}</h1>
-          {project.description && (
-            <p className="mt-1 max-w-prose text-muted">{project.description}</p>
-          )}
+        <div className="flex min-w-0 items-center gap-4">
+          <span
+            className="grid size-12 shrink-0 place-items-center rounded-[8px] text-lg font-semibold text-white"
+            style={{ backgroundColor: projectColor(project.id) }}
+            aria-hidden="true"
+          >
+            {project.name.charAt(0).toUpperCase()}
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-semibold">{project.name}</h1>
+            {project.description && (
+              <p className="mt-1 max-w-prose text-muted">
+                {project.description}
+              </p>
+            )}
+          </div>
         </div>
         <form action={deleteProject.bind(null, projectId)}>
-          <Button type="submit" variant="danger">
+          <SubmitButton variant="danger" pendingLabel="Suppression…">
             Supprimer le projet
-          </Button>
+          </SubmitButton>
         </form>
       </div>
 

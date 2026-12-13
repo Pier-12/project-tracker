@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef } from "react";
-import { Button, fieldClass } from "@/components/ui";
+import { fieldClass } from "@/components/ui";
 import { createTask } from "./actions";
+import SubmitButton from "@/components/SubmitButton";
 
 export default function NewTaskForm({ projectId }: { projectId: number }) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -50,7 +51,7 @@ export default function NewTaskForm({ projectId }: { projectId: number }) {
         />
       </label>
 
-      <Button type="submit">Ajouter la tâche</Button>
+      <SubmitButton pendingLabel="Ajout…">Ajouter la tâche</SubmitButton>
     </form>
   );
 }

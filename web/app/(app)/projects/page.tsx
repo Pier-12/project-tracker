@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { apiFetch, type Collection } from "@/lib/api";
 import NewProjectForm from "./NewProjectForm";
+import { projectColor } from "@/lib/colors";
+
+export const metadata = { title: "Tableau de bord" }; // "Projets" dans projects/page.tsx
 
 type Project = {
   id: number;
@@ -35,22 +38,34 @@ export default async function ProjectsPage() {
           Crée ton premier projet avec le formulaire ci-dessus.
         </p>
       ) : (
-        <ul className="mt-8 divide-y divide-line rounded-[6px] border border-line bg-paper">
+        <ul className="stagger mt-8 divide-y divide-line rounded-[6px] border border-line bg-paper">
           {projects.map((p) => {
-            const status = STATUS[p.status] ?? { label: p.status, dot: "bg-todo" };
+            const status = STATUS[p.status] ?? {
+              label: p.status,
+              dot: "bg-todo",
+            };
             return (
               <li key={p.id}>
                 <Link
                   href={`/projects/${p.id}`}
                   className="flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-canvas"
                 >
-                  <div className="min-w-0">
-                    <p className="truncate font-medium">{p.name}</p>
-                    {p.description && (
-                      <p className="mt-0.5 truncate text-sm text-muted">
-                        {p.description}
-                      </p>
-                    )}
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span
+                      className="grid size-9 shrink-0 place-items-center rounded-[6px] text-sm font-semibold text-white"
+                      style={{ backgroundColor: projectColor(p.id) }}
+                      aria-hidden="true"
+                    >
+                      {p.name.charAt(0).toUpperCase()}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">{p.name}</p>
+                      {p.description && (
+                        <p className="mt-0.5 truncate text-sm text-muted">
+                          {p.description}
+                        </p>
+                      )}
+                    </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-5 text-sm text-muted">
                     <span className="flex items-center gap-2">

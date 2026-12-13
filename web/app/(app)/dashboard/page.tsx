@@ -2,6 +2,9 @@ import Link from "next/link";
 import CountUp from "@/components/CountUp";
 import { apiFetch } from "@/lib/api";
 import { ProjectsChart, StatusChart } from "./Charts";
+import { CircleCheck, Folder, ListTodo, TriangleAlert } from "lucide-react";
+
+export const metadata = { title: "Tableau de bord" }; // "Projets" dans projects/page.tsx
 
 type Stats = {
   totals: { projects: number; tasks: number; done: number; overdue: number };
@@ -27,14 +30,35 @@ export default async function DashboardPage() {
   const { totals } = stats;
 
   const kpis = [
-    { label: "Projets", value: totals.projects },
-    { label: "Tâches", value: totals.tasks },
+    {
+      label: "Projets",
+      value: totals.projects,
+      icon: <Folder size={18} />,
+      tint: "bg-accent-soft text-accent",
+    },
+    {
+      label: "Tâches",
+      value: totals.tasks,
+      icon: <ListTodo size={18} />,
+      tint: "bg-todo-soft text-muted",
+    },
     {
       label: "Terminées",
       value: totals.done,
       hint: totals.tasks > 0 ? `sur ${totals.tasks}` : undefined,
+      icon: <CircleCheck size={18} />,
+      tint: "bg-done-soft text-done",
     },
-    { label: "En retard", value: totals.overdue, alert: totals.overdue > 0 },
+    {
+      label: "En retard",
+      value: totals.overdue,
+      alert: totals.overdue > 0,
+      icon: <TriangleAlert size={18} />,
+      tint:
+        totals.overdue > 0
+          ? "bg-late-soft text-late"
+          : "bg-todo-soft text-muted",
+    },
   ];
 
   return (
@@ -46,18 +70,30 @@ export default async function DashboardPage() {
 
       <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[6px] border border-line bg-line md:grid-cols-4">
         {kpis.map((k) => (
-          <div key={k.label} className="bg-paper p-5">
-            <p className="text-sm text-muted">{k.label}</p>
-            <p
-              className={`mt-1 flex items-baseline gap-2 text-3xl font-semibold ${
-                k.alert ? "text-late" : ""
-              }`}
+          <div
+            key={k.label}
+            className="flex items-start justify-between bg-paper p-5"
+          >
+            <div>
+              <p className="text-sm text-muted">{k.label}</p>
+              <p
+                className={`mt-1 flex items-baseline gap-2 text-3xl font-semibold ${
+                  k.alert ? "text-late" : ""
+                }`}
+              >
+                <CountUp value={k.value} />
+                {k.hint && (
+                  <span className="text-sm font-normal text-muted">
+                    {k.hint}
+                  </span>
+                )}
+              </p>
+            </div>
+            <span
+              className={`grid size-9 place-items-center rounded-[6px] ${k.tint}`}
             >
-              <CountUp value={k.value} />
-              {k.hint && (
-                <span className="text-sm font-normal text-muted">{k.hint}</span>
-              )}
-            </p>
+              {k.icon}
+            </span>
           </div>
         ))}
       </div>
@@ -83,7 +119,7 @@ export default async function DashboardPage() {
             Rien n’est en retard pour le moment.
           </p>
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="stagger divide-y divide-line">
             {stats.overdueTasks.map((t) => (
               <li
                 key={t.id}

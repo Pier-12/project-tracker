@@ -19,10 +19,30 @@ type Action =
   | { type: "move"; id: number; status: TaskStatus }
   | { type: "remove"; id: number };
 
-const COLUMNS: { status: TaskStatus; label: string; dot: string }[] = [
-  { status: "todo", label: "À faire", dot: "bg-todo" },
-  { status: "in_progress", label: "En cours", dot: "bg-progress" },
-  { status: "done", label: "Terminées", dot: "bg-done" },
+const COLUMNS: {
+  status: TaskStatus;
+  label: string;
+  dot: string;
+  chip: string;
+}[] = [
+  {
+    status: "todo",
+    label: "À faire",
+    dot: "bg-todo",
+    chip: "bg-todo-soft text-muted",
+  },
+  {
+    status: "in_progress",
+    label: "En cours",
+    dot: "bg-progress",
+    chip: "bg-accent-soft text-accent",
+  },
+  {
+    status: "done",
+    label: "Terminées",
+    dot: "bg-done",
+    chip: "bg-done-soft text-done",
+  },
 ];
 
 // Le liseré de gauche encode la priorité (le libellé est aussi écrit en texte).
@@ -87,21 +107,27 @@ export default function TaskBoard({
           </p>
         )}
 
-        <div className="grid gap-8 md:grid-cols-3">
+        <div className="stagger grid gap-8 md:grid-cols-3">
           {COLUMNS.map((col) => {
             const items = optimisticTasks.filter(
               (t) => t.status === col.status,
             );
 
             return (
-              <section key={col.status} aria-label={col.label}>
-                <h2 className="flex items-center gap-2 border-b border-line pb-2 text-sm font-medium">
+              <section
+                key={col.status}
+                aria-label={col.label}
+                className="rounded-lg bg-line/40 p-3"
+              >
+                <h2 className="flex items-center gap-2 px-1 pb-1 text-sm font-medium">
                   <span
                     className={`size-2 rounded-full ${col.dot}`}
                     aria-hidden="true"
                   />
                   {col.label}
-                  <span className="tabular-nums text-muted">
+                  <span
+                    className={`ml-auto rounded-full px-2 py-0.5 text-xs font-medium tabular-nums ${col.chip}`}
+                  >
                     {items.length}
                   </span>
                 </h2>
@@ -125,7 +151,7 @@ export default function TaskBoard({
                           stiffness: 420,
                           damping: 38,
                         }}
-                        className={`rounded-sm border border-l-[3px] border-line bg-paper p-3 ${priority.edge}`}
+                        className="rounded-[4px] border border-l-[3px] border-line bg-paper p-3 shadow-[0_1px_2px_rgb(16_24_40/0.06)] ${priority.edge}"
                       >
                         <p className="font-medium">{t.title}</p>
 
