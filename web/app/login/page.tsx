@@ -48,7 +48,7 @@ export default function LoginPage() {
     <div className="min-h-screen lg:grid lg:grid-cols-[1.1fr_1fr]">
       <aside className="grid-pattern hidden flex-col justify-between bg-side p-12 text-side-ink lg:flex">
         <div className="flex items-center gap-2.5">
-          <span className="grid size-8 place-items-center rounded-[6px] bg-accent text-white">
+          <span className="grid size-8 place-items-center rounded-md bg-accent text-white">
             <FolderKanban size={17} />
           </span>
           <span className="text-sm font-semibold text-white">
@@ -69,7 +69,7 @@ export default function LoginPage() {
             {PREVIEW.map((t) => (
               <li
                 key={t.title}
-                className="flex items-center justify-between rounded-[6px] border border-side-line bg-white/5 px-4 py-3 text-sm"
+                className="flex items-center justify-between rounded-md border border-side-line bg-white/5 px-4 py-3 text-sm"
               >
                 <span className="text-white">{t.title}</span>
                 <span className="flex items-center gap-2">

@@ -15,7 +15,7 @@ export default async function AppLayout({
     <div className="min-h-screen md:grid md:grid-cols-[232px_1fr]">
       <aside className="flex items-center justify-between gap-4 bg-side px-4 py-3 md:sticky md:top-0 md:h-screen md:flex-col md:items-stretch md:justify-start md:py-6">
         <div className="flex items-center gap-2.5 md:mb-8 md:px-2">
-          <span className="grid size-8 place-items-center rounded-[6px] bg-accent text-white">
+          <span className="grid size-8 place-items-center rounded-md bg-accent text-white">
             <FolderKanban size={17} />
           </span>
           <span className="text-sm font-semibold text-white">
